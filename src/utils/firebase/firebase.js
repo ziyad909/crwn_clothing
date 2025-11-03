@@ -2,6 +2,7 @@ import {initializeApp} from 'firebase/app';
 import {
   getAuth,
   signInWithRedirect,
+  createUserWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider
 } from 'firebase/auth';
@@ -24,18 +25,20 @@ const firebaseConfig = {
 // Initialize Firebase
 const firebaseApp = initializeApp(firebaseConfig);
 
-const provider = new GoogleAuthProvider();
+const googleProvider = new GoogleAuthProvider();
 
-provider.setCustomParameters({
+googleProvider.setCustomParameters({
 prompt:'select_account',
 });
 
 export const auth = getAuth();
-export const signInWithGooglePopup = ()=> signInWithPopup(auth,provider);
+export const signInWithGooglePopup = ()=> signInWithPopup(auth,googleProvider);
+
 
 export const db = getFirestore();
 
-export const createDocFromUserAuth = async(userAuth)=>{
+export const createDocFromUserAuth = async(userAuth,additionalInfos={})=>{
+  if(!userAuth)return;
    const userDoc = doc(db,'users',userAuth.uid);// userDoc reference 
    const userSnapshot = await getDoc(userDoc);
    if(!userSnapshot.exists()){
@@ -46,7 +49,8 @@ export const createDocFromUserAuth = async(userAuth)=>{
          await setDoc(userDoc,{
             displayName,
             email,
-            createdAt
+            createdAt,
+            ...additionalInfos
           })
       }catch(err){
         console.log('something went wrong',err.message);
@@ -54,4 +58,9 @@ export const createDocFromUserAuth = async(userAuth)=>{
    }
 
    return userDoc;
+}
+
+export const createAuthUserWithEmailAndPassword = async(email,password)=>{
+    if(!email || !password)return;
+    return await createUserWithEmailAndPassword(auth,email,password);
 }

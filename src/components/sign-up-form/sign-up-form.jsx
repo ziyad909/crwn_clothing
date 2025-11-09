@@ -1,7 +1,10 @@
 
 import {useState} from 'react';
 import {createAuthUserWithEmailAndPassword ,createDocFromUserAuth}  from '../../utils/firebase/firebase';
-import FormInput from '../../components/form-input/form-input'
+import FormInput from '../../components/form-input/form-input';
+
+
+
 import './sign-up-form.scss';
 
 import Button from '../button/button';
@@ -15,6 +18,8 @@ import Button from '../button/button';
 const SignUpForm = ()=>{
    const [FormFields,setFormFields] = useState(defaultUserFields);
    const {displayName,email,password,confirmPassword}= FormFields;
+
+
    const handleChange = (event)=>{
        const {name,value} = event.target;
        setFormFields({...FormFields,[name]:value});
@@ -33,8 +38,8 @@ const SignUpForm = ()=>{
        try {
         const {user} = await createAuthUserWithEmailAndPassword(email,password);
         await createDocFromUserAuth(user,{displayName});
-       
         resetFormFields();
+       
         
        } catch (error) {
           if(error.code==='auth/email-already-in-use'){
